@@ -13,7 +13,7 @@
       - golang
       - virt-viewer
       - nodejs
-      - java-21-openjdk
+      - "{{ java_package }}"
 
 - name: Install Flatpak Apps
   community.general.flatpak:
@@ -28,16 +28,31 @@
   ansible.builtin.include_tasks:
     file: devel/docker.yml
     
-- name: Setup tooling
+- name: Add user to incus-admin group
   become: true
-  ansible.builtin.command: "{{ cmd }}"
-  loop_control:
-    loop_var: cmd
-  loop:
-    - usermod -aG incus-admin "{{ username }}"
-    - systemctl start incus
-    - systemctl enable incus
-    - incus admin init --minimal           ## incus must be started before this
+  ansible.builtin.user:
+    name: "{{ username }}"
+    groups: incus-admin
+    append: yes
+
+- name: Enable and start incus service
+  become: true
+  ansible.builtin.systemd:
+    name: incus
+    state: started
+    enabled: yes
+
+- name: Check if incus is initialized
+  become: true
+  ansible.builtin.command: incus network show incusbr0
+  register: incus_check
+  changed_when: false
+  ignore_errors: true
+
+- name: Initialize incus (minimal)
+  become: true
+  ansible.builtin.command: incus admin init --minimal
+  when: incus_check.rc != 0
 
 - name: Set root uid and gid (for incus)
   become: true

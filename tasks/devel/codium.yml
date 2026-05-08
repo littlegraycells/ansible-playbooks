@@ -17,10 +17,10 @@
 
 - name: Install VSCodium extensions
   become_user: "{{ username }}"
-  ansible.builtin.command: "{{ cmd }}"
-  loop_control:
-    loop_var: cmd
+  ansible.builtin.command: "codium --install-extension {{ item }} --force"
   loop:
-    - codium --install-extension redhat.ansible
-    - codium --install-extension Dart-Code.flutter
-    - codium --install-extension golang.Go
+    - redhat.ansible
+    - Dart-Code.flutter
+    - golang.Go
+  register: codium_ext
+  changed_when: "'was successfully installed' in codium_ext.stdout"

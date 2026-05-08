@@ -1,0 +1,24 @@
+---
+base_packages:
+  - flatpak
+  - python3-psutil
+  - dconf
+  - dbus-tools
+  - dbus-daemon
+  - unzip
+  - openssl
+
+java_package: java-21-openjdk
+
+flutter_dependencies:
+  - curl
+  - git
+  - unzip
+  - xz
+  - zip
+  - mesa-libGLU
+  - glibc-devel
+  - libstdc++.so.6
+  - zlib*
+  - libbz2.so.1
+  - libstdc++.i686

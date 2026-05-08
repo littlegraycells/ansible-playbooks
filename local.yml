@@ -9,6 +9,10 @@
     kill_gnome: false
 
   pre_tasks:
+    - name: Load OS-specific variables
+      ansible.builtin.include_vars:
+        file: "vars/{{ ansible_os_family }}.yml"
+
     - name: Update package cache
       package:
         update_cache: yes
@@ -16,14 +20,7 @@
 
     - name: Install package dependencies
       package:
-        name:
-          - flatpak
-          - python3-psutil
-          - dconf
-          - dbus-tools
-          - dbus-daemon
-          - unzip
-          - openssl
+        name: "{{ base_packages }}"
 
     - name: Add the flathub flatpak repository remote to the user installation
       community.general.flatpak_remote:
@@ -36,6 +33,7 @@
       command:
         cmd: ansible-galaxy install -r requirements.yml
       register: cmdresults
+      changed_when: "'was installed successfully' in cmdresults.stdout"
 
   tasks:
     - name: Install packages

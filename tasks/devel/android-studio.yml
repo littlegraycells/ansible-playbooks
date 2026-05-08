@@ -10,6 +10,7 @@
     src: https://redirector.gvt1.com/edgedl/android/studio/ide-zips/2024.3.2.14/android-studio-2024.3.2.14-linux.tar.gz
     dest: "/home/{{ username }}/Code/"
     remote_src: yes
+    creates: "/home/{{ username }}/Code/android-studio"
 
 - name: Ensure ANDROID_HOME is set in .bashrc
   become_user: "{{ username }}"
